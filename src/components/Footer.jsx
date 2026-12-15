@@ -1,5 +1,6 @@
+const currentYear = new Date().getFullYear()
+
 export default function Footer() {
-  const currentYear = new Date().getFullYear()
   
   return (
     <footer className="bg-bg-tertiary pt-16 pb-8 relative z-20">

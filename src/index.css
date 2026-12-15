@@ -2,11 +2,11 @@
 
 @theme {
   /* Primary Colors */
-  --color-bg-primary: #461e5c;
-  --color-bg-secondary: #3a1850;
-  --color-bg-tertiary: #2e1242;
-  --color-accent: #9d4edd;
-  --color-accent-light: #b76eef;
+  --color-bg-primary: #201426;
+  --color-bg-secondary: #291c31;
+  --color-bg-tertiary: #1b1120;
+  --color-accent: #c6a2ed;
+  --color-accent-light: #d6bae8;
   --color-accent-dark: #7b2dbf;
   --color-accent-glow: rgba(157, 78, 221, 0.3);
 
@@ -19,7 +19,7 @@
   --color-border-accent: rgba(157, 78, 221, 0.5);
 
   /* Font Families */
-  --font-heading: 'Outfit', sans-serif;
+  --font-heading: Georgia, 'Times New Roman', serif;
   --font-body: 'Inter', sans-serif;
 }
 
@@ -59,20 +59,4 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-accent-light);
-}
-
-/* ====== Animations ====== */
-
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-15px); }
-}
-
-@keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 20px rgba(157, 78, 221, 0.2); }
-  50% { box-shadow: 0 0 40px rgba(157, 78, 221, 0.4); }
-}
-
-@keyframes spin-slow {
-  to { transform: rotate(360deg); }
 }
