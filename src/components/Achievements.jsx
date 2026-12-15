@@ -1,12 +1,7 @@
-import { motion } from 'framer-motion'
-import { useInView } from 'react-intersection-observer'
+import MandalaMark from './MandalaMark'
 import { FaTrophy, FaUsers, FaLaptopCode, FaHandsHelping } from 'react-icons/fa'
 
 export default function Achievements() {
-  const [ref, inView] = useInView({
-    triggerOnce: true,
-    threshold: 0.1,
-  })
 
   const items = [
     {
@@ -34,7 +29,8 @@ export default function Achievements() {
   return (
     <section className="py-24 bg-bg-primary relative">
       <div className="max-w-[1200px] mx-auto px-6">
-        <div className="text-center mb-16" ref={ref}>
+        <div className="art-heading text-center mb-16">
+          <MandalaMark pattern="lotus" placement="seal"/>
           <span className="text-sm font-semibold text-accent uppercase tracking-[0.2em] mb-3 block">
             Milestones
           </span>
@@ -45,12 +41,9 @@ export default function Achievements() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
           {items.map((item, index) => (
-            <motion.div
+            <div
               key={index}
-              initial={{ opacity: 0, y: 30 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.5, delay: index * 0.15 }}
-              className="flex flex-col sm:flex-row items-start gap-6 bg-surface-card border border-border-subtle rounded-2xl p-6 lg:p-8 hover:bg-surface-card-hover hover:border-border-accent hover:-translate-y-1 transition-all duration-300 group"
+              className="scroll-reveal flex flex-col sm:flex-row items-start gap-6 bg-surface-card border border-border-subtle rounded-2xl p-6 lg:p-8 hover:bg-surface-card-hover hover:border-border-accent hover:-translate-y-1 transition-[background-color,border-color,box-shadow,transform] duration-300 group"
             >
               <div className="w-14 h-14 flex items-center justify-center bg-accent/15 rounded-xl text-accent text-2xl shrink-0 group-hover:scale-110 group-hover:bg-accent group-hover:text-white transition-all duration-300">
                 {item.icon}
@@ -63,7 +56,7 @@ export default function Achievements() {
                   {item.desc}
                 </p>
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import About from './components/About'
@@ -10,34 +10,20 @@ import Achievements from './components/Achievements'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
 import BackToTop from './components/BackToTop'
-import Loader from './components/Loader'
+import { initScrollEngine } from './utils/scrollEngine'
+import './App.css'
 
-function App() {
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 1500)
-    return () => clearTimeout(timer)
+export default function App() {
+  const main = useRef(null)
+  useLayoutEffect(() => {
+    return initScrollEngine(main.current)
   }, [])
-
-  return (
-    <>
-      <Loader visible={loading} />
-      <div className={`${loading ? 'opacity-0' : 'opacity-100'} transition-opacity duration-700`}>
-        <Navbar />
-        <Hero />
-        <About />
-        <Skills />
-        <Experience />
-        <Projects />
-        <Certifications />
-        <Achievements />
-        <Contact />
-        <Footer />
-        <BackToTop />
-      </div>
-    </>
-  )
+  return <>
+    <div className="scroll-progress-bar" aria-hidden="true"/>
+    <Navbar/>
+    <main ref={main}>
+      <Hero/><About/><Skills/><Experience/><Projects/><Certifications/><Achievements/><Contact/>
+    </main>
+    <Footer/><BackToTop/>
+  </>
 }
-
-export default App

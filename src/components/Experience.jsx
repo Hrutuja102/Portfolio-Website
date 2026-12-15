@@ -1,13 +1,59 @@
-import { motion } from 'framer-motion'
-import { useInView } from 'react-intersection-observer'
-import { FaBriefcase, FaGraduationCap } from 'react-icons/fa'
+import MandalaMark from './MandalaMark'
+import { useRef, useEffect } from 'react'
+import { subscribeScroll } from '../utils/scrollEngine'
 
 export default function Experience() {
-  const [ref, inView] = useInView({
-    triggerOnce: true,
-    threshold: 0.1,
-  })
+  const timeline = useRef(null)
+  useEffect(() => {
+    const el = timeline.current
+    let elTop = 0
+    let elHeight = 1
+    let rows = []
+    let lastState = { smoothY: window.scrollY, vh: window.innerHeight }
 
+    function getTop(node) {
+      let top = 0
+      let cur = node
+      while (cur) {
+        top += cur.offsetTop
+        if (cur.offsetParent) top += cur.offsetParent.clientTop
+        cur = cur.offsetParent
+      }
+      return top
+    }
+
+    function measure() {
+      elTop = getTop(el)
+      elHeight = Math.max(1, el.offsetHeight)
+      el.style.setProperty('--timeline-h', `${elHeight}px`)
+      rows = Array.from(el.querySelectorAll('article')).map(row => ({
+        row,
+        offset: row.offsetTop + 20,
+      }))
+    }
+
+    function update(state) {
+      lastState = state
+      const position = state.smoothY + state.vh * 0.72 - elTop
+      const progress = Math.max(0, Math.min(1, position / elHeight))
+      el.style.setProperty('--progress', progress.toFixed(4))
+      for (const { row, offset } of rows) {
+        row.classList.toggle('reached', offset <= position)
+      }
+    }
+
+    measure()
+    const observer = new ResizeObserver(() => {
+      measure()
+      update(lastState)
+    })
+    observer.observe(el)
+    const unsubscribe = subscribeScroll(update)
+    return () => {
+      unsubscribe()
+      observer.disconnect()
+    }
+  }, [])
   const experiences = [
     {
       role: 'Frontend AI Engineer Intern',
@@ -45,7 +91,7 @@ export default function Experience() {
   return (
     <section id="experience" className="py-24 bg-bg-secondary relative">
       <div className="max-w-[800px] mx-auto px-6">
-        <div className="text-center mb-16" ref={ref}>
+        <div className="text-center mb-16">
           <span className="text-sm font-semibold text-accent uppercase tracking-[0.2em] mb-3 block">
             My Journey
           </span>
@@ -54,58 +100,16 @@ export default function Experience() {
           </h2>
         </div>
 
-        <div className="relative">
-          {/* Vertical Line */}
-          <div className="absolute left-[15px] top-0 bottom-0 w-[2px] bg-gradient-to-b from-accent to-border-subtle rounded-full md:left-1/2 md:-ml-[1px]" />
-
-          {experiences.map((item, index) => {
-            const isEven = index % 2 === 0
-            
-            return (
-              <motion.div 
-                key={index}
-                initial={{ opacity: 0, y: 30 }}
-                animate={inView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.5, delay: index * 0.2 }}
-                className={`relative pl-12 mb-12 last:mb-0 md:pl-0 md:flex ${isEven ? 'md:flex-row-reverse' : ''}`}
-              >
-                {/* Dot */}
-                <div className="absolute left-0 top-6 w-8 h-8 rounded-full bg-bg-secondary border-4 border-accent flex items-center justify-center shadow-[0_0_0_4px_rgba(58,24,80,1)] z-10 md:left-1/2 md:-ml-4">
-                  {item.type === 'experience' ? (
-                    <FaBriefcase className="text-accent text-[10px]" />
-                  ) : (
-                    <FaGraduationCap className="text-accent text-[10px]" />
-                  )}
-                </div>
-
-                {/* Content Area */}
-                <div className={`md:w-1/2 ${isEven ? 'md:pl-12' : 'md:pr-12'}`}>
-                  <div className="bg-surface-card border border-border-subtle rounded-2xl p-6 md:p-8 hover:border-border-accent hover:shadow-[0_0_30px_rgba(157,78,221,0.15)] transition-all duration-300 hover:-translate-y-1">
-                    <div className="flex flex-col mb-4">
-                      <span className="text-xs font-semibold text-white/50 py-1 px-3 bg-accent/10 rounded-full w-fit mb-3">
-                        {item.date}
-                      </span>
-                      <h3 className="font-heading text-xl font-bold text-white mb-1">
-                        {item.role}
-                      </h3>
-                      <h4 className="text-accent font-medium text-sm">
-                        {item.company}
-                      </h4>
-                    </div>
-                    
-                    <ul className="space-y-2">
-                      {item.bullets.map((bullet, i) => (
-                        <li key={i} className="text-[0.9rem] text-white/70 leading-relaxed pl-5 relative">
-                          <span className="absolute left-0 top-[10px] w-1.5 h-1.5 rounded-full bg-accent" />
-                          {bullet}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              </motion.div>
-            )
-          })}
+        <div className="timeline" ref={timeline}>
+          <span className="timeline-tip" aria-hidden="true"/>
+          {experiences.map(item => <article key={item.role}>
+            <span className="milestone" aria-hidden="true"><MandalaMark pattern="lotus" placement="milestone"/></span>
+            <time>{item.date}</time>
+            <div className="scroll-reveal">
+              <h3>{item.role}</h3><h4>{item.company}</h4>
+              <ul>{item.bullets.map((text, i) => <li key={text} style={{ '--i': i }}>{text}</li>)}</ul>
+            </div>
+          </article>)}
         </div>
       </div>
     </section>

@@ -1,13 +1,16 @@
-import { motion } from 'framer-motion'
-import { useInView } from 'react-intersection-observer'
-import { FaCode, FaReact, FaNodeJs, FaDatabase, FaBrain, FaTools } from 'react-icons/fa'
-import { SiJavascript, SiPython, SiCplusplus, SiHtml5, SiExpress, SiMongodb, SiPostgresql, SiGit, SiGithub } from 'react-icons/si'
+import MandalaMark from './MandalaMark'
+import { FaCode, FaReact, FaNodeJs, FaJava, FaCss3Alt, FaDatabase, FaBrain, FaTools } from 'react-icons/fa'
+import { SiJavascript, SiPython, SiCplusplus, SiHtml5, SiExpress, SiMysql, SiPostgresql, SiGit, SiGithub } from 'react-icons/si'
 
+const logos = { C:FaCode, 'C++':SiCplusplus, Java:FaJava, Python:SiPython, JavaScript:SiJavascript, HTML:SiHtml5, CSS:FaCss3Alt, React:FaReact, 'Node.js':FaNodeJs, 'Express.js':SiExpress, MySQL:SiMysql, PostgreSQL:SiPostgresql, Git:SiGit, GitHub:SiGithub }
+function highlight(event) {
+  if (event.pointerType !== 'mouse') return
+  const el = event.currentTarget
+  const rect = el.getBoundingClientRect()
+  el.style.setProperty('--x', (event.clientX - rect.left) / rect.width * 100 + '%')
+  el.style.setProperty('--y', (event.clientY - rect.top) / rect.height * 100 + '%')
+}
 export default function Skills() {
-  const [ref, inView] = useInView({
-    triggerOnce: true,
-    threshold: 0.1,
-  })
 
   const skillGroups = [
     {
@@ -32,25 +35,11 @@ export default function Skills() {
     }
   ]
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1
-      }
-    }
-  }
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.5 } }
-  }
-
   return (
     <section id="skills" className="py-24 bg-bg-primary relative">
       <div className="max-w-[1200px] mx-auto px-6">
-        <div className="text-center mb-16" ref={ref}>
+        <div className="art-heading text-center mb-16">
+          <MandalaMark pattern="compass" placement="seal"/>
           <span className="text-sm font-semibold text-accent uppercase tracking-[0.2em] mb-3 block">
             What I Do
           </span>
@@ -62,17 +51,14 @@ export default function Skills() {
           </p>
         </div>
 
-        <motion.div 
+        <div 
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
-          variants={containerVariants}
-          initial="hidden"
-          animate={inView ? "visible" : "hidden"}
         >
           {skillGroups.map((group, index) => (
-            <motion.div 
+            <div 
               key={index}
-              variants={itemVariants}
-              className="bg-surface-card border border-border-subtle rounded-2xl p-8 text-center transition-all duration-300 hover:-translate-y-2 hover:border-border-accent hover:shadow-[0_0_30px_rgba(157,78,221,0.2)] relative overflow-hidden group"
+              onPointerMove={highlight}
+              className="scroll-reveal bg-surface-card border border-border-subtle rounded-2xl p-8 text-center transition-[background-color,border-color,box-shadow,transform] duration-300 hover:-translate-y-2 hover:border-border-accent hover:shadow-[0_0_30px_rgba(157,78,221,0.2)] relative overflow-hidden group"
             >
               {/* Subtle background gradient on hover */}
               <div className="absolute inset-0 bg-gradient-to-br from-accent/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
@@ -85,19 +71,22 @@ export default function Skills() {
                   {group.title}
                 </h3>
                 <div className="flex flex-wrap gap-2 justify-center">
-                  {group.skills.map((skill, i) => (
+                  {group.skills.map((skill, i) => {
+                    const Icon = logos[skill] || (group.title === "AI & Data Science" ? FaBrain : FaTools)
+                    return (
                     <span 
                       key={i}
-                      className="text-xs font-medium px-3 py-1.5 bg-accent/10 border border-border-subtle rounded-full text-white/80 group-hover:bg-accent/20 group-hover:border-border-accent transition-colors duration-300"
+                      style={{ '--i': i }}
+                      className="skill-pill text-xs font-medium px-3 py-1.5 bg-accent/10 border border-border-subtle rounded-full text-white/80 group-hover:bg-accent/20 group-hover:border-border-accent transition-colors duration-300"
                     >
-                      {skill}
+                      <Icon aria-hidden="true" /> {skill}
                     </span>
-                  ))}
+                  )})}
                 </div>
               </div>
-            </motion.div>
+            </div>
           ))}
-        </motion.div>
+        </div>
       </div>
     </section>
   )
